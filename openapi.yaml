@@ -1,0 +1,89 @@
+
+# openapi.yaml
+openapi: 3.1.0
+info:
+  title: FPL Proxy for Custom GPT
+  version: "1.0.0"
+  description: |
+    Proxy over public FPL endpoints so a Custom GPT can read live league data, picks,
+    fixtures and propose chip plans. Defaults set for your league and entry.
+servers:
+  - url: https://YOUR-DEPLOYED-DOMAIN  # e.g. https://fpl-proxy.onrender.com
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: OK
+  /state:
+    get:
+      summary: Current/next GW and deadlines
+      responses:
+        '200': { description: State }
+  /liveboard:
+    get:
+      summary: Live league table (includes hits, captains, chips, projected totals)
+      parameters:
+        - in: query
+          name: league_id
+          schema: { type: integer }
+          description: Defaults to your league if omitted
+      responses:
+        '200':
+          description: Live table for the league
+  /picks:
+    get:
+      summary: Picks for an entry (XI, bench, captain; optional gw)
+      parameters:
+        - in: query
+          name: entry_id
+          schema: { type: integer }
+          description: Defaults to your entry if omitted
+        - in: query
+          name: gw
+          schema: { type: integer }
+      responses:
+        '200': { description: Picks JSON }
+  /transfers:
+    get:
+      summary: Transfers history for an entry
+      parameters:
+        - in: query
+          name: entry_id
+          schema: { type: integer }
+          description: Defaults to your entry if omitted
+      responses:
+        '200': { description: Transfers JSON }
+  /chipplan:
+    get:
+      summary: Detect blanks/doubles and suggest chip windows
+      parameters:
+        - in: query
+          name: entry_id
+          schema: { type: integer }
+          description: Defaults to your entry if omitted
+      responses:
+        '200': { description: Chip windows and simple recommendations }
+  /edge:
+    get:
+      summary: Quick comparison vs rivals for current GW (captain, live totals)
+      parameters:
+        - in: query
+          name: entry_id
+          schema: { type: integer }
+          description: Defaults to your entry if omitted
+        - in: query
+          name: rivals
+          schema:
+            type: array
+            items: { type: integer }
+          style: form
+          explode: true
+          description: Entry IDs of rivals (repeat ?rivals=ID)
+        - in: query
+          name: gw
+          schema: { type: integer }
+          description: Defaults to current GW
+      responses:
+        '200': { description: Edge summary }
